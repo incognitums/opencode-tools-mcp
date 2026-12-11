@@ -14,7 +14,9 @@ Designed to run alongside **WinHelm MCP** via `winhelm-console-gateway` (`expose
 | **`oc_patch`** | `src/patch-engine.ts` | • Applies multi-file atomic patches in `*** Begin Patch` ... `*** End Patch` format (`*** Add File:`, `*** Update File:`, `*** Move to:`, `*** Delete File:`).<br>• Validates all hunks in memory before committing atomically to disk. |
 | **`oc_read`** | `src/read-engine.ts` | • Reads text files with 1-based `<line>: <content>` prefixes and pagination (`offset`, `limit`, `next_offset`).<br>• Supports negative `offset` (e.g., `-50` for trailing lines) and detects binary files automatically. |
 | **`oc_glob`** | `src/extra-engines.ts` | • Scans files using `Bun.Glob` (ignoring `.git`, `node_modules`, `dist`, etc.) and sorts results by **most recently modified (`mtime`) first**. |
+| **`oc_grep`** | `src/extra-engines.ts` | • Searches file contents via regex or literal matching, sorted by **most recently modified (`mtime`) first** with 1-based line numbers. |
 | **`oc_webfetch`** | `src/extra-engines.ts` + `src/html-markdown.ts` | • Fetches HTTP/HTTPS URLs and converts HTML to clean Markdown using OpenCode's native streaming `htmlparser2` converter. |
+| **`oc_execute`** | `src/codemode-engine.ts` | • **OpenCode Code Mode sandbox:** Runs async JS/TS scripts with `tools` (`read`, `edit`, `patch`, `glob`, `grep`, `webfetch`), `cwd`, `path`, and `console` injected so multi-file workflows finish in **1 tool call**. |
 
 ---
 
@@ -39,4 +41,4 @@ bun run test
 ```
 
 ### WinHelm Console Gateway Integration
-Configured in `D:\mcp\winhelm-console-gateway\config.json` under `localBridges` on port `19991` with `"exposeInMainGateway": true` so all 5 `oc_*` tools merge into the main Gateway `/mcp` endpoint (`18788`).
+Configured in `D:\mcp\winhelm-console-gateway\config.json` under `localBridges` on port `19991` with `"exposeInMainGateway": true` so all 7 `oc_*` tools merge into the main Gateway `/mcp` endpoint (`18788`).

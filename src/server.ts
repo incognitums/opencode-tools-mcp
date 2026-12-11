@@ -1,8 +1,9 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod"
+import { executeCodeMode } from "./codemode-engine.js"
 import { editFile, type EditSpec } from "./edit-engine.js"
-import { globFiles, webFetch } from "./extra-engines.js"
+import { globFiles, grepFiles, webFetch } from "./extra-engines.js"
 import { applyPatch } from "./patch-engine.js"
 import { readTarget } from "./read-engine.js"
 
@@ -134,6 +135,43 @@ server.registerTool(
 )
 
 server.registerTool(
+  "oc_grep",
+  {
+    description:
+      "Search file contents using regex or literal text matching, sorted by most recently modified files first. Returns matching file paths, 1-based line numbers, and line previews.",
+    inputSchema: {
+      pattern: z.string().min(1).describe("Regular expression or literal text to search for"),
+      path: z.string().optional().describe("File or directory to search (defaults to cwd)"),
+      include: z.string().optional().describe('Glob pattern to filter files (e.g. "*.ts", "*.{js,tsx}")'),
+      literal: z.boolean().optional().describe("Treat pattern as literal text instead of regex (default: false)"),
+      caseSensitive: z.boolean().optional().describe("Use case-sensitive matching (default: true)"),
+      limit: z.number().int().positive().max(500).optional().describe("Max matching lines to return (default: 100)"),
+    },
+  },
+  async ({ pattern, path: searchPath, include, literal, caseSensitive, limit }) => {
+    try {
+      const res = await grepFiles({ pattern, path: searchPath, include, literal, caseSensitive, limit })
+      if (res.matches.length === 0) return ok("No matches found.")
+      const lines: string[] = [`Found ${res.count} match(es)`]
+      let currentFile = ""
+      for (const m of res.matches) {
+        if (m.path !== currentFile) {
+          lines.push("", `${m.path}:`)
+          currentFile = m.path
+        }
+        lines.push(`  Line ${m.line}: ${m.text}`)
+      }
+      if (res.truncated) {
+        lines.push("", `(Results truncated at ${res.count} matches. Narrow with path or include.)`)
+      }
+      return ok(lines.join("\n"))
+    } catch (error) {
+      return err(error)
+    }
+  },
+)
+
+server.registerTool(
   "oc_webfetch",
   {
     description:
@@ -148,6 +186,42 @@ server.registerTool(
     try {
       const res = await webFetch({ url, format, timeoutSeconds })
       return ok(`[URL: ${res.url} | Content-Type: ${res.contentType}]\n\n${res.output}`)
+    } catch (error) {
+      return err(error)
+    }
+  },
+)
+
+server.registerTool(
+  "oc_execute",
+  {
+    description:
+      "OpenCode Code Mode sandbox: execute an async JavaScript/TypeScript script with `tools` (`tools.read`, `tools.edit`, `tools.patch`, `tools.glob`, `tools.grep`, `tools.webfetch`), `cwd`, `path`, and `console` injected. Use `return ...` to return structured data. Ideal for multi-file inspection, batch refactoring, or search-and-replace workflows in a single tool call.",
+    inputSchema: {
+      code: z
+        .string()
+        .min(1)
+        .describe("Async JS/TS script body (top-level `await` and `return` supported) with `tools` global available"),
+      cwd: z.string().optional().describe("Working directory root for relative paths (defaults to process.cwd())"),
+      timeoutMs: z.number().int().positive().max(120000).optional().describe("Execution timeout in ms (default: 30000)"),
+      maxToolCalls: z.number().int().positive().max(500).optional().describe("Max inner tool calls allowed (default: 100)"),
+    },
+  },
+  async ({ code, cwd, timeoutMs, maxToolCalls }) => {
+    try {
+      const res = await executeCodeMode({ code, cwd, timeoutMs, maxToolCalls })
+      const sections: string[] = []
+      if (res.logs.length > 0) {
+        sections.push(`[Console Logs]\n${res.logs.join("\n")}`)
+      }
+      const renderedValue =
+        res.value === undefined
+          ? "(undefined)"
+          : typeof res.value === "string"
+            ? res.value
+            : JSON.stringify(res.value, null, 2)
+      sections.push(`[Result | toolCalls=${res.toolCalls} | ${res.durationMs}ms]\n${renderedValue}`)
+      return ok(sections.join("\n\n"))
     } catch (error) {
       return err(error)
     }

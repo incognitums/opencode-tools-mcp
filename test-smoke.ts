@@ -26,7 +26,7 @@ try {
 
   const tools = await client.listTools()
   console.log("Registered tools:", tools.tools.map((t) => t.name))
-  assert.equal(tools.tools.length, 5)
+  assert.equal(tools.tools.length, 7)
 
   // 1. Test oc_read
   const readRes = await client.callTool({ name: "oc_read", arguments: { path: sampleFile } })
@@ -88,6 +88,36 @@ try {
     arguments: { pattern: "**/*", cwd: tmpDir },
   })
   console.log("oc_glob:\n" + (globRes.content as any)[0].text)
+
+  // 6. Test oc_grep
+  const grepRes = await client.callTool({
+    name: "oc_grep",
+    arguments: { pattern: "Sawasdee", path: tmpDir },
+  })
+  console.log("oc_grep:\n" + (grepRes.content as any)[0].text)
+  assert.ok((grepRes.content as any)[0].text.includes("sample.ts:"))
+
+  // 7. Test oc_execute (Code Mode sandbox)
+  const execRes = await client.callTool({
+    name: "oc_execute",
+    arguments: {
+      cwd: tmpDir,
+      code: `
+        const found = await tools.grep({ pattern: "krub" });
+        await tools.edit({
+          path: "sample.ts",
+          oldString: "krub",
+          newString: "khrab-v2"
+        });
+        const updated = await tools.read("sample.ts");
+        console.log("Updated lines:", updated.totalLines);
+        return { matches: found.count, updatedPreview: updated.content };
+      `,
+    },
+  })
+  assert.notEqual(execRes.isError, true)
+  console.log("oc_execute:\n" + (execRes.content as any)[0].text)
+  assert.ok((execRes.content as any)[0].text.includes("khrab-v2"))
 
   await client.close()
   console.log("\nALL SMOKE TESTS PASSED!")
