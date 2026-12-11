@@ -1,0 +1,16 @@
+{
+  "name": "opencode-tools-mcp",
+  "version": "1.0.0",
+  "description": "Standalone MCP server exposing OpenCode v2.5.1 built-in tools (oc_edit, oc_patch, oc_read, oc_glob, oc_webfetch) without LLM/agent overhead",
+  "type": "module",
+  "main": "src/server.ts",
+  "scripts": {
+    "start": "bun run src/server.ts",
+    "test": "bun run test-smoke.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.25.1",
+    "htmlparser2": "^10.0.0",
+    "zod": "^3.25.0"
+  }
+}
