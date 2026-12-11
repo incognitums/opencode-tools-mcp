@@ -18,7 +18,7 @@ try {
   const transport = new StdioClientTransport({
     command: "bun",
     args: ["run", "src/server.ts"],
-    cwd: "D:\\mcp\\opencode-tools-mcp",
+    cwd: import.meta.dir,
   })
 
   const client = new Client({ name: "smoke-client", version: "1.0.0" })

@@ -1,7 +1,12 @@
 {
   "name": "opencode-tools-mcp",
   "version": "1.0.0",
-  "description": "Standalone MCP server exposing OpenCode v2.5.1 built-in tools (oc_edit, oc_patch, oc_read, oc_glob, oc_webfetch) without LLM/agent overhead",
+  "description": "Standalone MCP server exposing OpenCode file-editing, patching, search, web-fetching, and Code Mode sandbox tools (oc_edit, oc_patch, oc_read, oc_glob, oc_grep, oc_webfetch, oc_execute)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/incognitums/opencode-tools-mcp.git"
+  },
   "type": "module",
   "main": "src/server.ts",
   "scripts": {

@@ -1,8 +1,10 @@
 # `opencode-tools-mcp`
 
-Standalone **Model Context Protocol (MCP)** server exposing the core file-editing, patching, reading, globbing, and web-fetching engines extracted from OpenCode v2.5.1 (`packages/core/src/tool/`)—with **zero LLM/agent-loop overhead**.
+> **Unofficial / Community Project:** Independent MCP server built on top of OpenCode's open-source (MIT) file-editing, patching, and HTML-to-Markdown engines. Not affiliated with or endorsed by Anomaly / OpenCode.
 
-Designed to run alongside **WinHelm MCP** via `winhelm-console-gateway` (`exposeInMainGateway: true`).
+Standalone **Model Context Protocol (MCP)** server exposing the core file-editing, patching, reading, globbing, grep, web-fetching, and Code Mode sandbox engines extracted from OpenCode v2.5.1 (`packages/core/src/tool/`)—with **zero LLM/agent-loop overhead**.
+
+Works with any `stdio`-compatible MCP client (Claude Code, Cursor, Gemini CLI, Windsurf) as well as [`winhelm-console-gateway`](https://github.com/incognitums/winhelm-console-gateway) (`exposeInMainGateway: true`).
 
 ---
 
@@ -22,8 +24,9 @@ Designed to run alongside **WinHelm MCP** via `winhelm-console-gateway` (`expose
 
 ## Quick Start & Testing
 
-```powershell
-cd D:\mcp\opencode-tools-mcp
+```bash
+git clone https://github.com/incognitums/opencode-tools-mcp.git
+cd opencode-tools-mcp
 bun install
 bun run test
 ```
@@ -34,11 +37,17 @@ bun run test
   "mcpServers": {
     "opencode-tools": {
       "command": "bun",
-      "args": ["run", "D:\\mcp\\opencode-tools-mcp\\src\\server.ts"]
+      "args": ["run", "/path/to/opencode-tools-mcp/src/server.ts"]
     }
   }
 }
 ```
 
 ### WinHelm Console Gateway Integration
-Configured in `D:\mcp\winhelm-console-gateway\config.json` under `localBridges` on port `19991` with `"exposeInMainGateway": true` so all 7 `oc_*` tools merge into the main Gateway `/mcp` endpoint (`18788`).
+Register under `localBridges` in your WinHelm Gateway `config.json` (e.g., port `19991` with `"exposeInMainGateway": true`) and allow `"oc_*"` in `allowTools` so all 7 `oc_*` tools merge into the main Gateway `/mcp` endpoint (`18788`).
+
+---
+
+## License & Attribution
+
+Released under the [MIT License](LICENSE). Core editing, patching, BOM, and HTML-to-Markdown modules are adapted from [opencode](https://github.com/anomalyco/opencode) (MIT License, Copyright (c) 2025 opencode).
