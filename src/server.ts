@@ -42,6 +42,12 @@ server.registerTool(
         .optional()
         .describe("Optional array of sequential edits to apply atomically in one pass"),
     },
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: false,
+    },
   },
   async ({ path: filePath, oldString, newString, replaceAll, edits }) => {
     try {
@@ -73,6 +79,12 @@ server.registerTool(
       patchText: z.string().describe("Full patch text wrapped in *** Begin Patch and *** End Patch"),
       baseDir: z.string().optional().describe("Base directory for relative paths in the patch (defaults to cwd)"),
     },
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: false,
+    },
   },
   async ({ patchText, baseDir }) => {
     try {
@@ -93,6 +105,12 @@ server.registerTool(
       path: z.string().describe("File or directory path to read"),
       offset: z.number().int().optional().describe("1-based start line/entry, or negative offset from EOF"),
       limit: z.number().int().positive().optional().describe("Max lines or entries to return (default/max: 2000)"),
+    },
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
     },
   },
   async ({ path: targetPath, offset, limit }) => {
@@ -120,6 +138,12 @@ server.registerTool(
       hidden: z.boolean().optional().describe("Include hidden dotfiles (default: false)"),
       limit: z.number().int().positive().optional().describe("Max results to return (default: 100)"),
     },
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
   },
   async ({ pattern, cwd, hidden, limit }) => {
     try {
@@ -146,6 +170,12 @@ server.registerTool(
       literal: z.boolean().optional().describe("Treat pattern as literal text instead of regex (default: false)"),
       caseSensitive: z.boolean().optional().describe("Use case-sensitive matching (default: true)"),
       limit: z.number().int().positive().max(500).optional().describe("Max matching lines to return (default: 100)"),
+    },
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
     },
   },
   async ({ pattern, path: searchPath, include, literal, caseSensitive, limit }) => {
@@ -181,6 +211,12 @@ server.registerTool(
       format: z.enum(["markdown", "text", "html"]).optional().describe("Output format (default: markdown)"),
       timeoutSeconds: z.number().positive().max(120).optional().describe("Request timeout in seconds (default: 30)"),
     },
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
   },
   async ({ url, format, timeoutSeconds }) => {
     try {
@@ -205,6 +241,12 @@ server.registerTool(
       cwd: z.string().optional().describe("Working directory root for relative paths (defaults to process.cwd())"),
       timeoutMs: z.number().int().positive().max(120000).optional().describe("Execution timeout in ms (default: 30000)"),
       maxToolCalls: z.number().int().positive().max(500).optional().describe("Max inner tool calls allowed (default: 100)"),
+    },
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: true,
+      idempotentHint: false,
+      openWorldHint: true,
     },
   },
   async ({ code, cwd, timeoutMs, maxToolCalls }) => {
