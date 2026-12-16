@@ -293,10 +293,18 @@ export async function editFile(
   let totalReplacements = 0
 
   for (let i = 0; i < edits.length; i++) {
-    const res = applySingleEditInMemory(current, filePath, edits[i]!)
-    current = res.updated
-    totalReplacements += res.replacements
-    details.push({ index: i + 1, replacements: res.replacements, tier: res.tier })
+    try {
+      const res = applySingleEditInMemory(current, filePath, edits[i]!)
+      current = res.updated
+      totalReplacements += res.replacements
+      details.push({ index: i + 1, replacements: res.replacements, tier: res.tier })
+    } catch (error) {
+      if (edits.length > 1) {
+        const msg = error instanceof Error ? error.message : String(error)
+        throw new Error(`[edit #${i + 1}/${edits.length}] ${msg}`)
+      }
+      throw error
+    }
   }
 
   const finalBytes = Buffer.from(joinBom(current, bom), "utf8")
